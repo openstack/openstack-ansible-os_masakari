@@ -1,3 +1,5 @@
+# {{ openstack_ansible_managed | default('OpenStack-Ansible Managed') }}
+
 [DEFAULT]
 hostname = {{ ansible_facts['hostname'] }}
 processmonitor_manager = masakarimonitors.processmonitor.process.ProcessmonitorManager
