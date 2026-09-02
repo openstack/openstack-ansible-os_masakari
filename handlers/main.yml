@@ -15,12 +15,9 @@
 
 - name: Restart masakari services
   ansible.builtin.service:
-    name: "{{ item.value.service_name }}"
+    name: "{{ item.service_name }}"
     state: restarted
-    daemon_reload: true
-  with_dict: "{{ masakari_services }}"
-  when: inventory_hostname in groups[item.value.group]
+  with_items: "{{ filtered_masakari_services }}"
   listen:
     - "venv changed"
     - "systemd service changed"
-    - "cert installed"

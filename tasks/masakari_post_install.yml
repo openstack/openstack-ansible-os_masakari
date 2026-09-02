@@ -46,6 +46,7 @@
       condition: "{{ 'masakari_monitor' in group_names }}"
   notify:
     - Restart masakari services
+    - Restart uwsgi services
 
 - name: Implement policy.yaml
   openstack.config_template.config_template:

@@ -102,6 +102,16 @@
   tags:
     - always
 
+- name: Import uwsgi role
+  ansible.builtin.import_role:
+    name: uwsgi
+  vars:
+    uwsgi_services: "{{ uwsgi_masakari_services }}"
+  tags:
+    - masakari-install
+    - masakari-config
+    - uwsgi
+
 - name: Install the python venv
   ansible.builtin.import_role:
     name: "python_venv_build"
@@ -141,21 +151,7 @@
     systemd_service_block_io_accounting: true
     systemd_service_memory_accounting: true
     systemd_service_tasks_accounting: true
-    systemd_services: |-
-      {% set services = [] %}
-      {% for service in masakari_services.values() %}
-      {%   if service.group in group_names %}
-      {%     set _ = service.update(
-              {
-                'enabled': service['enabled'] | default(True),
-                'state': service['state'] | default('started')
-              }
-          ) %}
-      {%     set _ = service.pop('group') %}
-      {%     set _ = services.append(service) %}
-      {%   endif %}
-      {% endfor %}
-      {{ services }}
+    systemd_services: "{{ filtered_masakari_services }}"
   tags:
     - masakari-config
     - systemd-service

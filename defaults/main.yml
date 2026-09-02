@@ -108,6 +108,7 @@ masakari_masakari_conf_overrides: {}
 masakari_policy_json_overrides: {}
 masakari_policy_overrides: "{{ masakari_policy_json_overrides }}"
 masakari_api_init_overrides: {}
+masakari_api_uwsgi_ini_overrides: {}
 masakari_engine_init_overrides: {}
 masakari_monitors_conf_overrides: {}
 masakari_monitors_process_overrides: {}
@@ -153,6 +154,15 @@ masakari_etc_dir: /etc/masakari
 masakari_monitor_etc_dir: /etc/masakarimonitors
 masakari_config_options: --config-file {{ masakari_etc_dir }}/masakari.conf
 
+## WSGI settings
+masakari_wsgi_processes_max: 16
+masakari_wsgi_processes: >-
+  {{ [[(ansible_facts['processor_vcpus'] // ansible_facts['processor_threads_per_core']) | default(1), 1] | max * 2, masakari_wsgi_processes_max] | min }}
+masakari_wsgi_threads: 1
+masakari_uwsgi_tls:
+  crt: "{{ masakari_ssl_cert }}"
+  key: "{{ masakari_ssl_key }}"
+
 ## Services
 masakari_services:
   masakari-api:
@@ -160,6 +170,12 @@ masakari_services:
     service_name: masakari-api
     execstarts: "{{ masakari_bin }}/masakari-api"
     config_overrides: "{{ masakari_api_init_overrides }}"
+    wsgi_app: true
+    wsgi: masakari.wsgi.api:application
+    uwsgi_overrides: "{{ masakari_api_uwsgi_ini_overrides }}"
+    uwsgi_bind_address: "{{ masakari_api_bind_address }}"
+    uwsgi_port: "{{ masakari_api_service_port }}"
+    uwsgi_tls: "{{ masakari_backend_ssl | ternary(masakari_uwsgi_tls, {}) }}"
   masakari-engine:
     group: masakari_engine
     service_name: masakari-engine

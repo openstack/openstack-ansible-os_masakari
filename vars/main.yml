@@ -39,3 +39,41 @@ masakari_pip_venv_packages: |-
   {%   set _ = pip_packages.extend(masakari_monitor_pip_packages) %}
   {% endif %}
   {{ pip_packages }}
+
+filtered_masakari_services: |-
+  {% set services = [] %}
+  {% for key, value in masakari_services.items() %}
+  {%   if (value['group'] in group_names) and
+          (('condition' not in value) or
+           ('condition' in value and value['condition'])) and
+           not ('wsgi_app' in value and value['wsgi_app']) %}
+  {%     set _ = value.update(
+            {
+              'enabled': value['enabled'] | default(True),
+              'state': value['state'] | default('started'),
+            }
+          ) %}
+  {%     set _ = services.append(value) %}
+  {%   endif %}
+  {% endfor %}
+  {{ services }}
+
+uwsgi_masakari_services: |-
+  {% set services = {} %}
+  {% for key, value in masakari_services.items() %}
+  {%   if (value['group'] in group_names) and
+         (('condition' not in value) or ('condition' in value and value['condition']))
+         and ('wsgi_app' in value and value['wsgi_app']) %}
+  {%     set _ = value.update(
+            {
+             'wsgi_venv': masakari_bin | dirname,
+             'uwsgi_uid': masakari_system_user_name,
+             'uwsgi_guid': masakari_system_group_name,
+             'uwsgi_processes': masakari_wsgi_processes,
+             'uwsgi_threads': masakari_wsgi_threads
+           }
+         ) %}
+  {%     set _ = services.update({key: value}) %}
+  {%   endif %}
+  {% endfor %}
+  {{ services }}
