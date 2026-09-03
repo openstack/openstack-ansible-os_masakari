@@ -51,6 +51,11 @@ memcache_secret_key = {{ memcached_encryption_key }}
 
 [database]
 connection = mysql+pymysql://{{ masakari_galera_user }}:{{ masakari_container_mysql_password }}@{{ masakari_galera_address }}:{{ masakari_galera_port }}/{{ masakari_galera_database }}?charset=utf8{% if masakari_galera_use_ssl | bool %}&ssl_verify_cert=true{% if masakari_galera_ssl_ca_cert | length > 0 %}&ssl_ca={{ masakari_galera_ssl_ca_cert }}{% endif %}{% endif +%}
+{% if masakari_galera_readonly_connection_enabled | bool %}
+slave_connection = mysql+pymysql://{{ masakari_galera_user }}:{{ masakari_container_mysql_password }}@{{ masakari_galera_readonly_address }}:{{ masakari_galera_readonly_port }}/{{ masakari_galera_database }}?charset=utf8{% if masakari_galera_use_ssl | bool %}&ssl_verify_cert=true{% if masakari_galera_ssl_ca_cert | length > 0 %}&ssl_ca={{ masakari_galera_ssl_ca_cert }}{% endif %}{% endif +%}
+synchronous_reader = {{ masakari_galera_synchronous_reader }}
+mysql_wsrep_sync_wait = {{ masakari_galera_synchronous_reader | bool | ternary(0, 1) }}
+{% endif %}
 max_overflow = {{ masakari_db_max_overflow }}
 max_pool_size = {{ masakari_db_max_pool_size }}
 pool_timeout = {{ masakari_db_pool_timeout }}
